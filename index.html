@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>РАСПЯТИЕ — Интерактивный хоррор</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: "Courier New", monospace;
+            cursor: auto;
+            color: #d0d0d0;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        /* CRT эффекты */
+        #noise {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.22;
+        }
+
+        #vhs {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            background: repeating-linear-gradient(
+                transparent 0px,
+                transparent 2px,
+                rgba(255, 255, 255, 0.03) 3px,
+                rgba(255, 255, 255, 0.03) 4px
+            );
+            mix-blend-mode: overlay;
+            transition: opacity 0.3s ease;
+        }
+
+        #rgb {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0.06;
+            background: linear-gradient(90deg, rgba(255, 0, 0, 0.35), transparent, rgba(0, 120, 255, 0.35));
+            animation: rgbShift 9s infinite linear;
+            transition: opacity 4s ease;
+        }
+
+        @keyframes rgbShift {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(1px); }
+            50% { transform: translateX(-1px); }
+            75% { transform: translateX(0.5px); }
+            100% { transform: translateX(0); }
+        }
+
+        #vignette {
+            position: fixed;
+            inset: -10%;
+            pointer-events: none;
+            z-index: 5;
+            background: radial-gradient(circle, transparent 45%, rgba(0, 0, 0, 0.65));
+            animation: vignettePulse 8s infinite ease-in-out;
+            transition: opacity 4s ease;
+        }
+
+        @keyframes vignettePulse {
+            50% { opacity: 0.82; }
+        }
+
+        /* Основная сцена */
+        #scene {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: filter 0.3s, transform 0.2s, opacity 2s;
+        }
+
+        #title {
+            font-size: 78px;
+            letter-spacing: 10px;
+            text-shadow: 2px 0 #500, -2px 0 #004;
+            animation: titleFlicker 5s infinite;
+            transition: letter-spacing 0.5s, opacity 0.5s;
+        }
+
+        #subtitle {
+            margin-top: 8px;
+            font-size: 18px;
+            opacity: 0.55;
+            letter-spacing: 4px;
+            animation: titleFlicker 8s infinite;
+            transition: opacity 0.3s;
+        }
+
+        @keyframes titleFlicker {
+            45% { opacity: 0.2; transform: translateX(2px); }
+            46% { opacity: 0.8; }
+            47% { opacity: 0.15; }
+            100% { opacity: 1; }
+        }
+
+        /* Кресты */
+        .crosses {
+            display: flex;
+            gap: 170px;
+            margin: 40px 0;
+            transition: filter 0.5s, transform 0.3s;
+        }
+
+        .cross {
+            position: relative;
+            width: 190px;
+            height: 360px;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.03));
+            transition: filter 0.3s, opacity 0.3s;
+        }
+
+        .post {
+            position: absolute;
+            left: 86px;
+            width: 18px;
+            height: 100%;
+            background: linear-gradient(#402b1d, #1c120c);
+        }
+
+        .beam {
+            position: absolute;
+            top: 92px;
+            left: 10px;
+            width: 170px;
+            height: 18px;
+            background: linear-gradient(#402b1d, #1c120c);
+        }
+
+        .reverse {
+            transform: rotate(180deg);
+            opacity: 0.42;
+        }
+
+        /* Верёвки */
+        .rope {
+            position: absolute;
+            top: 110px;
+            width: 2px;
+            height: 72px;
+            background: #8f7b5f;
+            transform-origin: top;
+            animation: swing 8s ease-in-out infinite;
+        }
+
+        .r1 { left: 26px; }
+        .r2 { left: 58px; animation-delay: 1.2s; }
+        .r3 { left: 120px; animation-delay: 0.6s; }
+        .r4 { left: 152px; animation-delay: 1.8s; }
+
+        @keyframes swing {
+            0% { transform: rotate(-5deg); }
+            50% { transform: rotate(9deg); }
+            100% { transform: rotate(-5deg); }
+        }
+
+        .man {
+            position: absolute;
+            top: 60px;
+            left: -5px;
+            width: 10px;
+            height: 20px;
+            background: #000;
+            border-radius: 6px;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.03);
+        }
+
+        /* Телевизор */
+        #tv {
+            width: 270px;
+            height: 145px;
+            background: #101010;
+            border: 5px solid #4d4d4d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: filter 0.5s, transform 0.3s, box-shadow 0.3s;
+        }
+
+        #tv::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                transparent 0 2px,
+                rgba(255, 255, 255, 0.02) 3px 4px
+            );
+            pointer-events: none;
+        }
+
+        #screen {
+            font-size: 30px;
+            color: #8f8;
+            text-shadow: 0 0 10px #0f0;
+            z-index: 2;
+            transition: opacity 0.2s, transform 0.2s, filter 0.2s;
+        }
+
+        #counter {
+            position: fixed;
+            top: 16px;
+            right: 18px;
+            z-index: 30;
+            font-size: 18px;
+            color: #666;
+            pointer-events: none;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Секретные точки */
+        .secret {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+
+        .secret:hover {
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            transform: scale(1.12);
+        }
+
+        /* Слои эффектов */
+        #redFrame, #hall, #ending, #hallCanvas {
+            position: fixed;
+            inset: 0;
+            display: none;
+            z-index: 50;
+        }
+
+        #redFrame {
+            background: #220000;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #hall {
+            background: #010101;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #hall div {
+            width: 28%;
+            height: 100%;
+            border-left: 1px solid #222;
+            border-right: 1px solid #222;
+            animation: hallMove 2.8s linear infinite;
+        }
+
+        @keyframes hallMove {
+            from { transform: scale(0.65); }
+            to { transform: scale(1.45); }
+        }
+
+        /* Курсоры */
+        #fakeCursor, #shadow {
+            position: fixed;
+            pointer-events: none;
+            display: none;
+            z-index: 120;
+        }
+
+        #fakeCursor {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #fff;
+            transform: rotate(45deg);
+            opacity: 0.6;
+            transition: opacity 0.1s;
+        }
+
+        #shadow {
+            width: 28px;
+            height: 28px;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 50%;
+            filter: blur(8px);
+            transition: opacity 0.1s, transform 0.1s;
+        }
+
+        /* Финал */
+        #ending {
+            background: #000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        #ending .cross {
+            font-size: 160px;
+            animation: spin 12s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .echo {
+            position: fixed;
+            inset: 0;
+            opacity: 0.12;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        /* Слои для эффектов */
+        #trailLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 110;
+        }
+
+        #hallCanvas {
+            pointer-events: none;
+            z-index: 45;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            #title {
+                font-size: 42px;
+                letter-spacing: 6px;
+            }
+            
+            #subtitle {
+                font-size: 14px;
+                letter-spacing: 2px;
+            }
+            
+            .crosses {
+                gap: 80px;
+                margin: 30px 0;
+            }
+            
+            .cross {
+                width: 130px;
+                height: 250px;
+            }
+            
+            .post {
+                left: 56px;
+                width: 14px;
+            }
+            
+            .beam {
+                top: 65px;
+                left: 5px;
+                width: 120px;
+                height: 14px;
+            }
+            
+            #tv {
+                width: 200px;
+                height: 110px;
+            }
+            
+            #screen {
+                font-size: 22px;
+            }
+            
+            .rope {
+                height: 50px;
+                top: 75px;
+            }
+            
+            .r1 { left: 15px; }
+            .r2 { left: 35px; }
+            .r3 { left: 85px; }
+            .r4 { left: 105px; }
+        }
+        
+        @media (max-width: 480px) {
+            #title {
+                font-size: 32px;
+                letter-spacing: 4px;
+            }
+            
+            .crosses {
+                gap: 50px;
+                margin: 20px 0;
+            }
+            
+            .cross {
+                width: 90px;
+                height: 170px;
+            }
+            
+            .post {
+                left: 38px;
+                width: 10px;
+            }
+            
+            .beam {
+                top: 45px;
+                left: 2px;
+                width: 85px;
+                height: 10px;
+            }
+            
+            #tv {
+                width: 160px;
+                height: 85px;
+            }
+            
+            #screen {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="noise"></canvas>
+    <div id="vhs"></div>
+    <div id="rgb"></div>
+    <div id="vignette"></div>
+    <div id="counter">0/10</div>
+
+    <div id="scene">
+        <h1 id="title">РАСПЯТИЕ</h1>
+        <div id="subtitle">перевёрнутый крест</div>
+
+        <div class="crosses" id="crosses">
+            <div class="cross" id="leftCross">
+                <div class="post"></div>
+                <div class="beam"></div>
+                <div class="rope r1"><div class="man"></div></div>
+                <div class="rope r2"><div class="man"></div></div>
+                <div class="rope r3"><div class="man"></div></div>
+                <div class="rope r4"><div class="man"></div></div>
+            </div>
+
+            <div class="cross reverse" id="rightCross">
+                <div class="post"></div>
+                <div class="beam"></div>
+            </div>
+        </div>
+
+        <div id="tv">
+            <div id="screen">...</div>
+        </div>
+    </div>
+
+    <div id="redFrame"></div>
+    <div id="hall"><div></div></div>
+    <div id="hallCanvas"></div>
+    <div id="trailLayer"></div>
+    <div id="fakeCursor"></div>
+    <div id="shadow"></div>
+
+    <div id="ending">
+        <div class="cross">✝</div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+            const canvas = document.getElementById('noise');
+            const ctx = canvas.getContext('2d', { alpha: true });
+            const scene = document.getElementById('scene');
+            const title = document.getElementById('title');
+            const subtitle = document.getElementById('subtitle');
+            const crosses = document.getElementById('crosses');
+            const leftCross = document.getElementById('leftCross');
+            const rightCross = document.getElementById('rightCross');
+            const tv = document.getElementById('tv');
+            const screen = document.getElementById('screen');
+            const counter = document.getElementById('counter');
+            const redFrame = document.getElementById('redFrame');
+            const hall = document.getElementById('hall');
+            const hallCanvas = document.getElementById('hallCanvas');
+            const fakeCursor = document.getElementById('fakeCursor');
+            const shadow = document.getElementById('shadow');
+            const ending = document.getElementById('ending');
+            const noise = document.getElementById('noise');
+            const vhs = document.getElementById('vhs');
+            const rgb = document.getElementById('rgb');
+            const vignette = document.getElementById('vignette');
+            const trailLayer = document.getElementById('trailLayer');
+
+            let w, h;
+            let frame = 0;
+            let mouseX = 0, mouseY = 0;
+            let signalBroken = false;
+            let decayLevel = 0;
+            let worldPhase = 0;
+            let forgotten = 0;
+            let breath = 0;
+            let screenBreath = 0;
+            let idle = 0;
+            let watchTimer = 0;
+            let rareEventsTriggered = 0;
+            let corridorMemory = false;
+            let trailsEnabled = false;
+            let driftPhase = 0;
+
+            // ==================== ДАННЫЕ ====================
+            const names = ['Никола', 'Авель', 'Даниил', 'Серафим'];
+            const glitches = ['▒▒▒▒▒▒', '▓▓▓▓▓▓', '//////', '......', '██████', '::::::', '------'];
+            
+            const points = [
+                [8, 12], [91, 10], [50, 26], [14, 58], [82, 60],
+                [50, 89], [34, 18], [66, 36], [7, 92], [95, 52]
+            ];
+
+            // ==================== ПРОГРЕСС ====================
+            let found;
+            try {
+                found = new Set(JSON.parse(localStorage.getItem('raspyatie_x100') || '[]'));
+            } catch (e) {
+                found = new Set();
+            }
+            
+            let finishedBefore = false;
+            try {
+                finishedBefore = localStorage.getItem('raspyatie_finished') === '1';
+            } catch (e) {
+                finishedBefore = false;
+            }
+
+            function saveProgress() {
+                try {
+                    localStorage.setItem('raspyatie_x100', JSON.stringify([...found]));
+                } catch (e) {
+                    console.warn('Не удалось сохранить прогресс', e);
+                }
+                
+                counter.textContent = found.size + '/10';
+                applyDecay();
+                
+                if (found.size === 10) {
+                    finishSequence();
+                }
+            }
+
+            // ==================== ДЕГРАДАЦИЯ МИРА ====================
+            function applyDecay() {
+                decayLevel = found.size;
+                worldPhase = decayLevel;
+                
+                title.style.letterSpacing = (10 + decayLevel * 1.2) + 'px';
+                title.style.opacity = String(1 - decayLevel * 0.02);
+                
+                tv.style.filter = `brightness(${100 - decayLevel * 4}%) contrast(${100 + decayLevel * 8}%) blur(${decayLevel * 0.15}px)`;
+                
+                noise.style.opacity = String(0.22 + decayLevel * 0.02);
+                vignette.style.opacity = String(0.5 + decayLevel * 0.03);
+                
+                crosses.style.filter = `brightness(${100 - decayLevel * 3}%) contrast(${100 + decayLevel * 2}%)`;
+                
+                if (worldPhase >= 8) {
+                    scene.style.transition = 'filter 0.4s, transform 0.2s';
+                }
+            }
+
+            // ==================== ШУМ И VHS ЭФФЕКТЫ ====================
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+                hallCanvas.width = w;
+                hallCanvas.height = h;
+            }
+            
+            resize();
+            window.addEventListener('resize', resize);
+
+            function drawNoise() {
+                frame++;
+                ctx.clearRect(0, 0, w, h);
+                
+                // Создаем шум
+                const img = ctx.createImageData(w, h);
+                const d = img.data;
+                
+                for (let i = 0; i < d.length; i += 4) {
+                    let v = Math.random() * 255;
+                    if (Math.random() < 0.02) v = 255;
+                    d[i] = v;
+                    d[i + 1] = v;
+                    d[i + 2] = v;
+                    d[i + 3] = 12 + Math.random() * 20;
+                }
+                
+                ctx.putImageData(img, 0, 0);
+                
+                // Горизонтальные VHS полосы
+                ctx.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < 4; i++) {
+                    const y = Math.random() * h;
+                    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`;
+                    ctx.fillRect(0, y, w, 1 + Math.random() * 3);
+                }
+                
+                // Плавающий кадр
+                if (Math.random() < 0.015 && !scene.classList.contains('mirror')) {
+                    scene.style.transform = `translateY(${Math.random() * 8 - 4}px)`;
+                    setTimeout(() => {
+                        if (!scene.classList.contains('mirror')) {
+                            scene.style.transform = '';
+                        }
+                    }, 90);
+                }
+                
+                // Вертикальный разрыв
+                if (Math.random() < 0.01) {
+                    const cut = Math.random() * h;
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.fillRect(0, cut, w, 2);
+                }
+                
+                ctx.globalCompositeOperation = 'source-over';
+                requestAnimationFrame(drawNoise);
+            }
+            
+            drawNoise();
+
+            // ==================== ТЕЛЕВИЗОР ====================
+            function randomSignal() {
+                if (signalBroken) return;
+                if (Math.random() < 0.28) {
+                    screen.textContent = glitches[Math.floor(Math.random() * glitches.length)];
+                } else {
+                    screen.textContent = names[Math.floor(Math.random() * names.length)];
+                }
+            }
+
+            setInterval(randomSignal, 1200);
+
+            setInterval(() => {
+                if (Math.random() < 0.08 && !signalBroken) {
+                    signalBroken = true;
+                    let n = 0;
+                    
+                    const inter = setInterval(() => {
+                        screen.textContent = glitches[n++ % glitches.length];
+                        tv.style.boxShadow = `0 0 ${20 + Math.random() * 40}px rgba(0,255,0,0.18)`;
+                        
+                        if (n > 20) {
+                            clearInterval(inter);
+                            signalBroken = false;
+                            tv.style.boxShadow = '0 0 30px rgba(0,255,0,0.05)';
+                            screen.textContent = names[Math.floor(Math.random() * names.length)];
+                        }
+                    }, 80);
+                }
+            }, 5000);
+
+            // ==================== СЕКРЕТНЫЕ ТОЧКИ ====================
+            points.forEach((p, index) => {
+                const s = document.createElement('div');
+                s.className = 'secret';
+                s.style.left = `calc(${p[0]}vw - 18px)`;
+                s.style.top = `calc(${p[1]}vh - 18px)`;
+                s.setAttribute('aria-label', `Секретная точка ${index + 1}`);
+                s.addEventListener('click', () => activate(index));
+                document.body.appendChild(s);
+            });
+
+            // ==================== АКТИВАЦИЯ АНОМАЛИЙ ====================
+            function activate(id) {
+                if (found.has(id)) return;
+                found.add(id);
+                saveProgress();
+                
+                switch (id) {
+                    case 0: brokenFrame(); break;
+                    case 1: fakeCursorEvent(); break;
+                    case 2: redPulse(); break;
+                    case 3: mirrorWorld(); break;
+                    case 4: disappearingCross(); break;
+                    case 5: hallSequence(); break;
+                    case 6: shadowEntity(); break;
+                    case 7: deadSignal(); break;
+                    case 8: echoPage(); break;
+                    case 9: lastBreath(); break;
+                }
+            }
+
+            // ==================== АНОМАЛИИ ====================
+            function brokenFrame() {
+                let frames = 0;
+                const inter = setInterval(() => {
+                    scene.style.transform = `translate(${Math.random() * 24 - 12}px, ${Math.random() * 18 - 9}px) skew(${Math.random() * 2 - 1}deg)`;
+                    scene.style.filter = `contrast(${120 + Math.random() * 120}%) blur(${Math.random() * 1.6}px)`;
+                    title.style.opacity = Math.random() < 0.4 ? '0.2' : '1';
+                    
+                    frames++;
+                    if (frames > 22) {
+                        clearInterval(inter);
+                        scene.style.transform = '';
+                        scene.style.filter = '';
+                        title.style.opacity = '1';
+                    }
+                }, 70);
+            }
+
+            function fakeCursorEvent() {
+                fakeCursor.style.display = 'block';
+                let fx = mouseX, fy = mouseY;
+                let reverse = false;
+                
+                const anim = setInterval(() => {
+                    if (Math.random() < 0.02) reverse = !reverse;
+                    
+                    const tx = reverse ? window.innerWidth - mouseX : mouseX;
+                    const ty = reverse ? window.innerHeight - mouseY : mouseY;
+                    
+                    fx += (tx - fx) * 0.07;
+                    fy += (ty - fy) * 0.07;
+                    
+                    fakeCursor.style.left = fx + 'px';
+                    fakeCursor.style.top = fy + 'px';
+                    fakeCursor.style.opacity = Math.random() < 0.05 ? '0.15' : '0.6';
+                }, 16);
+                
+                setTimeout(() => {
+                    clearInterval(anim);
+                    fakeCursor.style.display = 'none';
+                }, 8000);
+            }
+
+            function redPulse() {
+                redFrame.style.display = 'block';
+                let flashes = 0;
+                
+                const inter = setInterval(() => {
+                    redFrame.style.opacity = String(Math.random() * 0.9);
+                    scene.style.filter = `contrast(${150 + Math.random() * 120}%) brightness(${70 + Math.random() * 40}%)`;
+                    scene.style.transform = `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)`;
+                    
+                    flashes++;
+                    if (flashes > 12) {
+                        clearInterval(inter);
+                        redFrame.style.display = 'none';
+                        redFrame.style.opacity = '0';
+                        scene.style.filter = '';
+                        scene.style.transform = '';
+                    }
+                }, 90);
+            }
+
+            function mirrorWorld() {
+                scene.classList.add('mirror');
+                scene.style.transform = 'scaleX(-1)';
+                subtitle.style.opacity = '0.15';
+                tv.style.transform = 'scaleX(-1)';
+                
+                let drift = 0;
+                const inter = setInterval(() => {
+                    drift++;
+                    scene.style.filter = `blur(${Math.random() * 1.3}px)`;
+                    scene.style.transform = `scaleX(-1) translate(${Math.random() * 5 - 2.5}px, ${Math.random() * 3 - 1.5}px)`;
+                    
+                    if (drift > 55) {
+                        clearInterval(inter);
+                        scene.classList.remove('mirror');
+                        scene.style.transform = '';
+                        scene.style.filter = '';
+                        tv.style.transform = '';
+                        subtitle.style.opacity = '0.55';
+                    }
+                }, 90);
+            }
+
+            function disappearingCross() {
+                let visible = true;
+                const inter = setInterval(() => {
+                    visible = !visible;
+                    leftCross.style.opacity = visible ? '1' : '0';
+                    leftCross.style.filter = visible ? 
+                        'drop-shadow(0 0 18px rgba(255,255,255,0.04))' : 
+                        'drop-shadow(0 0 40px rgba(255,255,255,0.25))';
+                    
+                    if (Math.random() < 0.3) {
+                        scene.style.filter = `blur(${Math.random() * 1.2}px)`;
+                    }
+                }, 180);
+                
+                setTimeout(() => {
+                    clearInterval(inter);
+                    leftCross.style.opacity = '1';
+                    leftCross.style.filter = '';
+                    scene.style.filter = '';
+                }, 5000);
+            }
+
+            function hallSequence() {
+                corridorMemory = true;
+                scene.style.opacity = '0.03';
+                scene.style.filter = 'blur(2px)';
+                
+                startFalseCorridor();
+                
+                setTimeout(() => {
+                    stopFalseCorridor();
+                    scene.style.opacity = '1';
+                    scene.style.filter = '';
+                }, 7000);
+            }
+
+            function startFalseCorridor() {
+                hallCanvas.style.display = 'block';
+                let hallDepth = 0;
+                let last = performance.now();
+                let running = true;
+                
+                function draw(now) {
+                    if (!running) return;
+                    
+                    const dt = (now - last) * 0.001;
+                    last = now;
+                    hallDepth += dt * 2.2;
+                    
+                    const hctx = hallCanvas.getContext('2d');
+                    const w = hallCanvas.width;
+                    const h = hallCanvas.height;
+                    
+                    hctx.fillStyle = '#000';
+                    hctx.fillRect(0, 0, w, h);
+                    
+                    const cx = w / 2;
+                    
+                    for (let i = 1; i < 34; i++) {
+                        const z = (i + hallDepth) % 34;
+                        const p = 1 - z / 34;
+                        const width = w * (p * 0.92);
+                        const height = h * (p * 0.9);
+                        const alpha = (1 - p) * 0.18;
+                        
+                        hctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+                        hctx.lineWidth = 1;
+                        hctx.strokeRect(cx - width / 2, h / 2 - height / 2, width, height);
+                    }
+                    
+                    if (Math.random() < 0.12) {
+                        hctx.fillStyle = 'rgba(255,255,255,0.03)';
+                        hctx.fillRect(0, Math.random() * h, w, 1);
+                    }
+                    
+                    if (running) {
+                        requestAnimationFrame(draw);
+                    }
+                }
+                
+                hallCanvas._running = true;
+                hallCanvas._stopFunc = () => { running = false; };
+                requestAnimationFrame(draw);
+            }
+
+            function stopFalseCorridor() {
+                if (hallCanvas._stopFunc) {
+                    hallCanvas._stopFunc();
+                    hallCanvas._running = false;
+                }
+                hallCanvas.style.display = 'none';
+            }
+
+            function shadowEntity() {
+                shadow.style.display = 'block';
+                let sx = mouseX, sy = mouseY;
+                let reverse = false;
+                
+                const anim = setInterval(() => {
+                    if (Math.random() < 0.018) reverse = !reverse;
+                    
+                    const tx = reverse ? window.innerWidth - mouseX : mouseX;
+                    const ty = reverse ? window.innerHeight - mouseY : mouseY;
+                    
+                    sx += (tx - sx) * 0.05;
+                    sy += (ty - sy) * 0.05;
+                    
+                    shadow.style.left = sx + 'px';
+                    shadow.style.top = sy + 'px';
+                    shadow.style.opacity = String(0.35 + Math.random() * 0.4);
+                    shadow.style.transform = `scale(${1 + Math.random() * 0.5})`;
+                }, 16);
+                
+                setTimeout(() => {
+                    clearInterval(anim);
+                    shadow.style.display = 'none';
+                }, 9000);
+            }
+
+            function deadSignal() {
+                signalBroken = true;
+                tv.style.filter = 'grayscale(1) contrast(2)';
+                
+                let n = 0;
+                const inter = setInterval(() => {
+                    screen.textContent = glitches[n++ % glitches.length];
+                    
+                    if (Math.random() < 0.3) {
+                        tv.style.transform = `translateX(${Math.random() * 8 - 4}px)`;
+                    }
+                    
+                    if (n > 55) {
+                        clearInterval(inter);
+                        tv.style.transform = '';
+                        tv.style.filter = '';
+                        signalBroken = false;
+                        screen.textContent = names[Math.floor(Math.random() * names.length)];
+                    }
+                }, 55);
+            }
+
+            function echoPage() {
+                const echoes = [];
+                
+                for (let i = 0; i < 6; i++) {
+                    const clone = scene.cloneNode(true);
+                    clone.classList.add('echo');
+                    clone.style.transform = `translate(${Math.random() * 70 - 35}px, ${Math.random() * 50 - 25}px) scale(${1 + Math.random() * 0.04})`;
+                    clone.style.filter = `blur(${Math.random() * 2}px)`;
+                    document.body.appendChild(clone);
+                    echoes.push(clone);
+                }
+                
+                let pulse = 0;
+                const inter = setInterval(() => {
+                    pulse++;
+                    
+                    echoes.forEach(e => {
+                        e.style.opacity = String(0.05 + Math.random() * 0.12);
+                        e.style.transform = `translate(${Math.random() * 80 - 40}px, ${Math.random() * 60 - 30}px) scale(${1 + Math.random() * 0.05})`;
+                    });
+                    
+                    if (pulse > 28) {
+                        clearInterval(inter);
+                        echoes.forEach(e => e.remove());
+                    }
+                }, 120);
+            }
+
+            function lastBreath() {
+                let t = 0;
+                const inter = setInterval(() => {
+                    t++;
+                    vhs.style.opacity = '0.15';
+                    scene.style.filter = `brightness(${100 - t}%) blur(${t * 0.04}px)`;
+                    scene.style.transform = `scale(${1 + t * 0.0015}) translateY(${Math.sin(t * 0.3) * 2}px)`;
+                    
+                    if (t > 70) {
+                        clearInterval(inter);
+                        scene.style.filter = '';
+                        scene.style.transform = '';
+                        vhs.style.opacity = '1';
+                    }
+                }, 80);
+            }
+
+            // ==================== ЭФФЕКТЫ ====================
+            function microGlitch() {
+                if (Math.random() < 0.04) {
+                    scene.style.filter = `blur(${Math.random() * 1.5}px) contrast(${110 + Math.random() * 30}%) brightness(${90 + Math.random() * 20}%)`;
+                    scene.style.transform = `translate(${Math.random() * 8 - 4}px, ${Math.random() * 8 - 4}px)`;
+                    
+                    setTimeout(() => {
+                        scene.style.filter = '';
+                        if (!scene.classList.contains('mirror')) {
+                            scene.style.transform = '';
+                        }
+                    }, 120);
+                }
+            }
+
+            function tearFrame() {
+                const strips = [];
+                
+                for (let i = 0; i < 18; i++) {
+                    const strip = document.createElement('div');
+                    strip.style.cssText = `
+                        position: fixed;
+                        left: 0;
+                        width: 100vw;
+                        height: ${2 + Math.random() * 5}px;
+                        top: ${Math.random() * 100}vh;
+                        background: rgba(255,255,255,0.05);
+                        pointer-events: none;
+                        z-index: 70;
+                    `;
+                    document.body.appendChild(strip);
+                    strips.push(strip);
+                }
+                
+                let t = 0;
+                const inter = setInterval(() => {
+                    t++;
+                    strips.forEach(s => {
+                        s.style.transform = `translateX(${Math.random() * 40 - 20}px)`;
+                        s.style.opacity = String(Math.random() * 0.5);
+                    });
+                    
+                    if (t > 12) {
+                        clearInterval(inter);
+                        strips.forEach(s => s.remove());
+                    }
+                }, 60);
+            }
+
+            function ghostAfterImage() {
+                const ghost = scene.cloneNode(true);
+                ghost.classList.add('echo');
+                ghost.style.opacity = '0.08';
+                document.body.appendChild(ghost);
+                
+                let f = 0;
+                const inter = setInterval(() => {
+                    f++;
+                    ghost.style.transform = `translate(${Math.sin(f * 0.3) * 20}px, ${Math.cos(f * 0.2) * 10}px) scale(${1 + 0.01 * Math.sin(f * 0.4)})`;
+                    ghost.style.opacity
